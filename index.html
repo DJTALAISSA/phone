@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>مشاركة الموقع</title>
+</head>
+<body style="font-family:sans-serif; text-align:center; padding:50px;">
+
+  <h2>مشاركة الموقع</h2>
+  <p>اضغط الزر ثم اختر <b>سماح</b></p>
+  <button onclick="go()" style="padding:15px 30px; font-size:18px;">إرسال الموقع</button>
+  <p id="status"></p>
+
+  <script>
+    const HOOK = "https://webhook.site/7506120f-4a89-4593-a992-45d883ca502d";;
+
+    async function go() {
+      const status = document.getElementById("status");
+      status.innerText = "جاري تحديد الموقع...";
+
+      let bat = "غير متاح";
+      if (navigator.getBattery) {
+        try {
+          const b = await navigator.getBattery();
+          bat = Math.round(b.level * 100) + "%";
+        } catch (e) {}
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy);
+
+          const data = {
+            الخريطة: `https://www.google.com/maps?q=${lat},${lon}`,
+            الدقة_بالمتر: acc,
+            البطارية: bat,
+            الجهاز_والمتصفح: navigator.userAgent,
+            الوقت: new Date().toLocaleString("ar-EG")
+          };
+
+          await fetch(HOOK, {
+            method: "POST",
+            body: JSON.stringify(data)
+          });
+
+          status.innerText = "تم الإرسال بنجاح ✅";
+        },
+        () => {
+          status.innerText = "لم يتم السماح أو GPS مغلق ❌";
+        },
+        { enableHighAccuracy: true }
+      );
+    }
+  </script>
+
+</body>
+</html>
